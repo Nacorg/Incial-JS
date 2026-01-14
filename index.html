@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Proyecto: let vs var, ES2015, eventos e iframe</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; padding: 20px; line-height: 1.4; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+    button { padding: 10px 12px; cursor: pointer; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .muted { color: #666; font-size: 0.95rem; }
+    #audioBox[hidden] { display: none; }
+    label { display: block; margin-bottom: 6px; }
+    input[type="text"] { width: min(420px, 100%); padding: 10px; }
+  </style>
+</head>
+
+<body>
+  <h1>Demo: ES2015, let/var, eventos y validación</h1>
+
+  <section class="card">
+    <h2>1 Diferencia entre <code>let</code> y <code>var</code> (resumen)</h2>
+    <p class="muted">
+      Abre la consola para ver ejemplos (F12). Hay un bloque de código al final que demuestra el scope.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>2 ES2015 (ES6) en JavaScript</h2>
+    <p class="muted">
+      Mira los comentarios en el JavaScript: ahí se explica qué aportó ES2015 y por qué es importante.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>3 Mostrar / ocultar un sonido con eventos</h2>
+
+    <div class="row">
+      <button id="btnShow" type="button">Mostrar sonido</button>
+      <button id="btnHide" type="button">Ocultar sonido</button>
+      <span class="muted">Se controla con eventos <code>click</code>.</span>
+    </div>
+
+    <div id="audioBox" hidden style="margin-top:12px;">
+    
+      <audio id="audioPlayer" controls hidden>
+        <source src="0.2car subido bueno.mp3" type="audio/mpeg">
+
+        Tu navegador no soporta audio HTML5.
+      </audio>
+
+      <p class="muted">Cuando se oculta, se pausa y se reinicia el audio.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>4 Formulario con validación al salir (blur)</h2>
+
+    <form id="userForm" novalidate>
+      <label for="nameInput">Nombre</label>
+      <input id="nameInput" name="name" type="text" placeholder="Escribe tu nombre" autocomplete="name" />
+      <p class="muted">Al salir del input, si está vacío, verás un mensaje en consola.</p>
+    </form>
+  </section>
+
+  <script>
+    /**********************************************************************
+     * 1) let vs var (explicación para el proyecto)
+     *
+     * - Scope (ámbito):
+     *   var tiene scope de función (function scope).
+     *   let tiene scope de bloque (block scope), es decir, { ... }.
+     *
+     * - Hoisting:
+     *   var se "eleva" (hoisting) y se inicializa como undefined.
+     *   let se eleva, pero NO se inicializa; existe la "Temporal Dead Zone"
+     *   (TDZ) hasta llegar a la línea de declaración.
+     *
+     * - Redeclaración:
+     *   var permite redeclarar la misma variable en el mismo scope.
+     *   let NO permite redeclararla en el mismo scope.
+     *
+     * - Recomendación práctica:
+     *   Usa let (y const para valores que no cambian) y evita var en código moderno.
+     **********************************************************************/
+
+    /**********************************************************************
+     * 2) ¿Qué supuso ES2015 (ES6) en JavaScript?
+     *
+     * ES2015 fue un salto enorme porque introdujo características modernas
+     * que hicieron el lenguaje más robusto, legible y adecuado para aplicaciones
+     * grandes. Entre lo más importante:
+     *
+     * - let / const (mejor control de scope)
+     * - Arrow functions: () => {}
+     * - Template literals: `Hola ${nombre}`
+     * - Destructuring: const {x, y} = obj;  const [a,b] = arr;
+     * - Parámetros por defecto: function f(x = 10) {}
+     * - Rest/Spread: (...args) / [...arr]
+     * - Clases (syntactic sugar) y herencia más clara
+     * - Módulos: import/export
+     * - Promises: base para programación asíncrona moderna
+     * - Nuevas APIs y métodos de arrays/strings
+     *
+     * Impacto real:
+     * - Código más mantenible y menos errores por scope.
+     * - Estándares más consistentes (y posteriormente, transpilers como Babel
+     *   permitieron usar ES2015 incluso en navegadores antiguos).
+     **********************************************************************/
+
+    /**********************************************************************
+     * 3) Eventos para mostrar y ocultar el sonido (audio local)
+     **********************************************************************/
+    const btnShow = document.getElementById("btnShow");
+    const btnHide = document.getElementById("btnHide");
+    const audioBox = document.getElementById("audioBox");
+    const audioPlayer = document.getElementById("audioPlayer");
+
+    function showAudioIframe() {
+      // Mostrar el contenedor y el reproductor
+      audioBox.hidden = false;
+      audioPlayer.hidden = false;
+
+      // Reiniciar y reproducir
+      audioPlayer.currentTime = 0;
+      audioPlayer.play().catch(() => {
+        console.warn("[audio] El navegador bloqueó la reproducción automática. Pulsa play.");
+      });
+
+      console.log("[audio] Mostrando sonido.");
+    }
+
+    function hideAudioIframe() {
+      // Parar y reiniciar
+      audioPlayer.pause();
+      audioPlayer.currentTime = 0;
+
+      // Ocultar reproductor y contenedor
+      audioPlayer.hidden = true;
+      audioBox.hidden = true;
+
+      console.log("[audio] Ocultando sonido y deteniendo reproducción.");
+    }
+
+    // Asociamos eventos click a los botones
+    btnShow.addEventListener("click", showAudioIframe);
+    btnHide.addEventListener("click", hideAudioIframe);
+
+    /**********************************************************************
+     * 4) Formulario: al salir del input (blur), validar nombre
+     **********************************************************************/
+    const nameInput = document.getElementById("nameInput");
+
+    function validateNameOnBlur() {
+      const value = nameInput.value.trim();
+
+      if (value.length === 0) {
+        console.warn("[formulario] El usuario no ha introducido su nombre.");
+      } else {
+        console.log(`[formulario] Nombre detectado: ${value}`);
+      }
+    }
+
+    nameInput.addEventListener("blur", validateNameOnBlur);
+
+    /**********************************************************************
+     * Ejemplos en consola: let vs var
+     **********************************************************************/
+    (function demoScope() {
+      console.log("----- Demo let vs var -----");
+
+      if (true) {
+        var a = "var: visible fuera del bloque";
+        let b = "let: solo visible dentro del bloque";
+        console.log("Dentro del bloque:", a);
+        console.log("Dentro del bloque:", b);
+      }
+
+      console.log("Fuera del bloque (var a):", a);
+
+      try {
+        console.log("Fuera del bloque (let b):", b);
+      } catch (err) {
+        console.log("Fuera del bloque (let b): ERROR ->", err.message);
+      }
+    })();
+  </script>
+</body>
+</html>
